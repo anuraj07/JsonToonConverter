@@ -1,13 +1,34 @@
-import React, { useState, useMemo, createContext } from 'react';
-import { Header, Converter, Footer } from './components';
-import FAQ from './components/FAQ';
-import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
+import { useState, useMemo, useEffect } from 'react';
+import { ThemeProvider, CssBaseline, Box, type PaletteMode } from '@mui/material';
+import { Header, Converter, HowItWorks, JsonVsToon, FAQ, Footer } from './components';
+import { ColorModeContext } from './context/ColorModeContext';
+import { createAmberWorkbenchTheme } from './theme';
 import './App.css';
 
-export const ColorModeContext = createContext({ toggleColorMode: () => { } });
+const THEME_STORAGE_KEY = 'json-toon-color-mode';
+
+function getInitialMode(): PaletteMode {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'light' || stored === 'dark') {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
+  return 'dark';
+}
 
 function App() {
-  const [mode, setMode] = useState<'light' | 'dark'>('dark');
+  const [mode, setMode] = useState<PaletteMode>(getInitialMode);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage access errors in restricted browsing contexts.
+    }
+  }, [mode]);
 
   const colorMode = useMemo(
     () => ({
@@ -18,45 +39,35 @@ function App() {
     [],
   );
 
-  const theme = useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode,
-          ...(mode === 'dark'
-            ? {
-              background: {
-                default: '#1a1a1a',
-                paper: '#242424',
-              },
-              primary: {
-                main: '#90caf9',
-              },
-            }
-            : {
-              background: {
-                default: '#f5f5f5',
-                paper: '#ffffff',
-              },
-              primary: {
-                main: '#1976d2',
-              },
-            }),
-        },
-      }),
-    [mode],
-  );
+  const theme = useMemo(() => createAmberWorkbenchTheme(mode), [mode]);
 
   return (
     <ColorModeContext.Provider value={colorMode}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <div className="App" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>
+        <Box className="app-shell">
           <Header />
-          <Converter />
-          <FAQ />
+          <Box
+            component="main"
+            sx={{
+              flex: 1,
+              width: '100%',
+              maxWidth: 1280,
+              mx: 'auto',
+              px: { xs: 2, sm: 3, md: 4 },
+              py: { xs: 3, md: 4 },
+              display: 'flex',
+              flexDirection: 'column',
+              gap: { xs: 6, md: 7 },
+            }}
+          >
+            <Converter />
+            <HowItWorks />
+            <JsonVsToon />
+            <FAQ />
+          </Box>
           <Footer />
-        </div>
+        </Box>
       </ThemeProvider>
     </ColorModeContext.Provider>
   );
