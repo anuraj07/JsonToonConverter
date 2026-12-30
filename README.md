@@ -128,11 +128,11 @@ src/
 
 This repository includes a manual GitHub Pages workflow at [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
-1. In your GitHub repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+1. In your GitHub repository, go to **Settings → Pages** and set **Source** to **Deploy from a branch** → **`gh-pages`** / **`/ (root)`**.
 2. Open the **Actions** tab and select **Deploy to GitHub Pages**.
 3. Click **Run workflow**.
 4. Enter the branch name to deploy (defaults to **`main`**).
-5. Run the workflow to build with `--base=/JsonToonConverter/` and publish to GitHub Pages.
+5. Run the workflow to build with `--base=/JsonToonConverter/` and push `./dist` to the `gh-pages` branch.
 
 ---
 
